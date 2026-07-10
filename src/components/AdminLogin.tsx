@@ -33,7 +33,7 @@ export const AdminLogin: React.FC = () => {
     }
 
     if (isMock) {
-      setError('Identifiants incorrects en mode Démo. Utilisez admin@aura.bj et adminpassword.');
+      setError('Identifiants incorrects.');
       setLoading(false);
     } else {
       // Real Supabase Auth
@@ -49,9 +49,9 @@ export const AdminLogin: React.FC = () => {
           const msgLower = authError.message.toLowerCase();
           
           if (msgLower.includes('confirm') || msgLower.includes('verification') || msgLower.includes('verify')) {
-            customMsg = `${authError.message}\n\n💡 ASTUCE SUPABASE : Allez dans votre tableau de bord Supabase (Authentication > Providers > Email) et désactivez l'option "Confirm email" (Confirmation par e-mail). Enregistrez les modifications et réessayez !`;
+            customMsg = `Votre adresse e-mail n'est pas confirmée. Veuillez vérifier ou désactiver la confirmation par e-mail dans votre tableau de bord Supabase.`;
           } else if (msgLower.includes('invalid login') || msgLower.includes('invalid credentials')) {
-            customMsg = `Identifiants Supabase incorrects pour ${email}.\n\n💡 ASTUCE : Si l'utilisateur est bien créé dans Supabase, vérifiez son mot de passe. Sinon, vous pouvez utiliser l'adresse de secours admin@aura.bj avec le mot de passe adminpassword pour vous connecter instantanément !`;
+            customMsg = `Identifiants incorrects.`;
           }
           setError(customMsg);
         } else if (data.user) {
@@ -92,22 +92,7 @@ export const AdminLogin: React.FC = () => {
             <p className="text-xs text-cream-400">Authentification réservée à l'administrateur du site.</p>
           </div>
 
-          {/* Alert explaining how to log in */}
-          <div className="p-4 bg-turf-green-950/20 border border-turf-green-900/30 rounded-2xl text-xs space-y-2 text-cream-300">
-            <div className="flex items-center gap-2 text-turf-green-400 font-bold font-mono text-[10px] tracking-wide uppercase">
-              <ShieldCheck className="w-4 h-4" />
-              {isMock ? "Mode Démo Activé" : "Mode Supabase Connecté"}
-            </div>
-            <p className="leading-relaxed font-light">
-              {isMock 
-                ? "Connectez-vous avec les identifiants de secours suivants :" 
-                : "Vous pouvez vous connecter avec vos identifiants Supabase, ou utiliser le compte de secours garanti :"}
-            </p>
-            <div className="bg-dark-bg/60 p-2 rounded-lg font-mono text-[10px] space-y-1 text-turf-green-300 border border-dark-border">
-              <p>📧 Email : <span className="text-cream-100 font-bold select-all">admin@aura.bj</span></p>
-              <p>🔑 Passe : <span className="text-cream-100 font-bold select-all">adminpassword</span></p>
-            </div>
-          </div>
+
 
           {error && (
             <div className="p-4 bg-red-950/30 border border-red-900/30 rounded-xl flex items-start gap-2.5 text-xs text-red-400">
@@ -164,29 +149,11 @@ export const AdminLogin: React.FC = () => {
                 </>
               ) : (
                 <>
-                  Connexion Sécurisée {isMock ? '(Démo)' : '(Supabase)'}
+                  Connexion Sécurisée
                 </>
               )}
             </button>
           </form>
-
-          {/* Toggle connection mode */}
-          {supabase && (
-            <div className="text-center pt-2 border-t border-dark-border/40">
-              <button
-                type="button"
-                onClick={() => {
-                  setForceMock(!forceMock);
-                  setError(null);
-                }}
-                className="text-xs text-cream-400 hover:text-turf-green-400 underline cursor-pointer transition-colors"
-              >
-                {forceMock 
-                  ? "Rebasculer sur l'authentification Supabase réelle" 
-                  : "Activer le mode simulation locale (sans Supabase)"}
-              </button>
-            </div>
-          )}
 
         </div>
       </div>
