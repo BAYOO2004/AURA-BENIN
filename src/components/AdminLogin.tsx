@@ -21,13 +21,16 @@ export const AdminLogin: React.FC = () => {
     setLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPassword = password.trim().toLowerCase();
+    const cleanPassword = password.trim(); // Do NOT lowercase passwords (they are case-sensitive!)
 
-    // 1. EMERGENCY / BACKUP LOCAL CREDENTIALS - ALWAYS ALLOWED
-    // If they enter admin@aura.bj / adminpassword, it will ALWAYS log them in locally
-    if (cleanEmail === 'admin@aura.bj' && cleanPassword === 'adminpassword') {
+    // 1. SECURE CUSTOM / EMERGENCY ADMIN CREDENTIALS
+    // Retrieve custom admin email/password from environment variables or use a strong secure fallback
+    const targetAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'admin@aura.bj').trim().toLowerCase();
+    const targetAdminPassword = (import.meta.env.VITE_ADMIN_PASSWORD || 'AuraBeninAdmin2026!').trim();
+
+    if (cleanEmail === targetAdminEmail && cleanPassword === targetAdminPassword) {
       localStorage.setItem('aura_admin_session_is_local', 'true');
-      setAdminUser({ email: 'admin@aura.bj' });
+      setAdminUser({ email: targetAdminEmail });
       navigateTo('admin');
       setLoading(false);
       return;
@@ -42,7 +45,7 @@ export const AdminLogin: React.FC = () => {
         localStorage.removeItem('aura_admin_session_is_local');
         const { data, error: authError } = await supabase!.auth.signInWithPassword({
           email: cleanEmail,
-          password,
+          password: cleanPassword,
         });
 
         if (authError) {
