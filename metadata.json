@@ -1,0 +1,6 @@
+{
+  "name": "Aura Bénin COD",
+  "description": "Site e-commerce premium pour la vente de produits physiques en Cash on Delivery (COD) au Bénin, avec tableau de bord administrateur complet, gestion des stocks et suivi des commandes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
