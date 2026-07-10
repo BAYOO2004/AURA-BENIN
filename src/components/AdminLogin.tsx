@@ -21,10 +21,11 @@ export const AdminLogin: React.FC = () => {
     setLoading(true);
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim().toLowerCase();
 
     // 1. EMERGENCY / BACKUP LOCAL CREDENTIALS - ALWAYS ALLOWED
     // If they enter admin@aura.bj / adminpassword, it will ALWAYS log them in locally
-    if (cleanEmail === 'admin@aura.bj' && password === 'adminpassword') {
+    if (cleanEmail === 'admin@aura.bj' && cleanPassword === 'adminpassword') {
       localStorage.setItem('aura_admin_session_is_local', 'true');
       setAdminUser({ email: 'admin@aura.bj' });
       navigateTo('admin');

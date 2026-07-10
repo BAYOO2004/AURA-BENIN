@@ -3,12 +3,16 @@
 -- Execute this entire script in the SQL Editor of your Supabase Dashboard
 -- ==========================================
 
--- 1. CLEANUP (Optional - only runs if tables already exist)
--- DROP TABLE IF EXISTS order_items;
--- DROP TABLE IF EXISTS orders;
--- DROP TABLE IF EXISTS testimonies;
--- DROP TABLE IF EXISTS bundle_options;
--- DROP TABLE IF EXISTS products;
+-- 1. CLEANUP (Wipes everything clean so you can restart fresh with no errors)
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS testimonies;
+DROP TABLE IF EXISTS bundle_options;
+DROP TABLE IF EXISTS products;
+
+-- Also clean up old storage policies if they exist to prevent "policy already exists" errors
+DROP POLICY IF EXISTS "Public Read Access for product-images bucket" ON storage.objects;
+DROP POLICY IF EXISTS "Admin Upload/Modify Access for product-images bucket" ON storage.objects;
 
 -- 2. CREATE PRODUCTS TABLE
 CREATE TABLE products (
