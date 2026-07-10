@@ -36,15 +36,15 @@ export const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   // Settings editing state
-  const [siteMainTitle, setSiteMainTitle] = useState(settings.siteMainTitle);
-  const [siteMainSubtitle, setSiteMainSubtitle] = useState(settings.siteMainSubtitle);
-  const [headerBannerText, setHeaderBannerText] = useState(settings.headerBannerText);
-  const [headerBannerEnabled, setHeaderBannerEnabled] = useState(settings.headerBannerEnabled);
-  const [timerEnabled, setTimerEnabled] = useState(settings.timerEnabled);
-  const [timerMinutes, setTimerMinutes] = useState(settings.timerMinutes);
-  const [lowStockThreshold, setLowStockThreshold] = useState(settings.lowStockThreshold);
-  const [beforeAfterEnabled, setBeforeAfterEnabled] = useState(settings.beforeAfterEnabled);
-  const [beforeAfterItems, setBeforeAfterItems] = useState(settings.beforeAfterItems || []);
+  const [siteMainTitle, setSiteMainTitle] = useState(settings?.siteMainTitle || '');
+  const [siteMainSubtitle, setSiteMainSubtitle] = useState(settings?.siteMainSubtitle || '');
+  const [headerBannerText, setHeaderBannerText] = useState(settings?.headerBannerText || '');
+  const [headerBannerEnabled, setHeaderBannerEnabled] = useState(settings?.headerBannerEnabled !== false);
+  const [timerEnabled, setTimerEnabled] = useState(settings?.timerEnabled !== false);
+  const [timerMinutes, setTimerMinutes] = useState(settings?.timerMinutes || 15);
+  const [lowStockThreshold, setLowStockThreshold] = useState(settings?.lowStockThreshold || 5);
+  const [beforeAfterEnabled, setBeforeAfterEnabled] = useState(settings?.beforeAfterEnabled !== false);
+  const [beforeAfterItems, setBeforeAfterItems] = useState(settings?.beforeAfterItems || []);
 
   // Form for adding/editing Before/After item
   const [newBAItem, setNewBAItem] = useState({ title: '', description: '', beforeImage: '', afterImage: '' });
@@ -52,14 +52,15 @@ export const AdminDashboard: React.FC = () => {
 
   // Sync settings local state with AppContext settings
   useEffect(() => {
-    setSiteMainTitle(settings.siteMainTitle);
-    setSiteMainSubtitle(settings.siteMainSubtitle);
-    setHeaderBannerText(settings.headerBannerText);
-    setHeaderBannerEnabled(settings.headerBannerEnabled);
-    setTimerEnabled(settings.timerEnabled);
-    setTimerMinutes(settings.timerMinutes);
-    setLowStockThreshold(settings.lowStockThreshold);
-    setBeforeAfterEnabled(settings.beforeAfterEnabled);
+    if (!settings) return;
+    setSiteMainTitle(settings.siteMainTitle || '');
+    setSiteMainSubtitle(settings.siteMainSubtitle || '');
+    setHeaderBannerText(settings.headerBannerText || '');
+    setHeaderBannerEnabled(settings.headerBannerEnabled !== false);
+    setTimerEnabled(settings.timerEnabled !== false);
+    setTimerMinutes(settings.timerMinutes || 15);
+    setLowStockThreshold(settings.lowStockThreshold || 5);
+    setBeforeAfterEnabled(settings.beforeAfterEnabled !== false);
     setBeforeAfterItems(settings.beforeAfterItems || []);
   }, [settings]);
 
@@ -112,17 +113,19 @@ export const AdminDashboard: React.FC = () => {
   };
 
   // Stats Computations
-  const totalOrdersCount = orders.length;
-  const pendingOrdersCount = orders.filter(o => o.status === 'en_attente').length;
-  const confirmedOrdersCount = orders.filter(o => o.status === 'confirmee').length;
-  const deliveredOrdersCount = orders.filter(o => o.status === 'livree').length;
-  const cancelledOrdersCount = orders.filter(o => o.status === 'annulee').length;
+  const safeOrders = orders || [];
+  const safeProducts = products || [];
+  const totalOrdersCount = safeOrders.length;
+  const pendingOrdersCount = safeOrders.filter(o => o && o.status === 'en_attente').length;
+  const confirmedOrdersCount = safeOrders.filter(o => o && o.status === 'confirmee').length;
+  const deliveredOrdersCount = safeOrders.filter(o => o && o.status === 'livree').length;
+  const cancelledOrdersCount = safeOrders.filter(o => o && o.status === 'annulee').length;
 
-  const totalDeliveredRevenue = orders
-    .filter(o => o.status === 'livree')
-    .reduce((acc, o) => acc + o.total_amount, 0);
+  const totalDeliveredRevenue = safeOrders
+    .filter(o => o && o.status === 'livree')
+    .reduce((acc, o) => acc + (o.total_amount || 0), 0);
 
-  const activeProductsCount = products.filter(p => p.is_active).length;
+  const activeProductsCount = safeProducts.filter(p => p && p.is_active).length;
 
   // Status Colors Helper
   const getStatusStyle = (status: Order['status']) => {
@@ -259,12 +262,18 @@ export const AdminDashboard: React.FC = () => {
   };
 
   // Order Search & Filters Implementation
-  const filteredOrders = orders.filter(order => {
+  const filteredOrders = (orders || []).filter(order => {
+    if (!order) return false;
+    const customerName = order.customer_name || '';
+    const customerPhone = order.customer_phone || '';
+    const orderId = order.id || '';
+    const deliveryArea = order.delivery_area || '';
+    
     const matchesSearch = 
-      order.customer_name.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      order.customer_phone.includes(orderSearch) ||
-      order.id.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      order.delivery_area.toLowerCase().includes(orderSearch.toLowerCase());
+      customerName.toLowerCase().includes((orderSearch || '').toLowerCase()) ||
+      customerPhone.includes(orderSearch || '') ||
+      orderId.toLowerCase().includes((orderSearch || '').toLowerCase()) ||
+      deliveryArea.toLowerCase().includes((orderSearch || '').toLowerCase());
 
     const matchesStatus = orderFilter === 'all' || order.status === orderFilter;
 

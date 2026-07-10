@@ -24,9 +24,9 @@ export const AdminLogin: React.FC = () => {
     const cleanPassword = password.trim(); // Do NOT lowercase passwords (they are case-sensitive!)
 
     // 1. SECURE CUSTOM / EMERGENCY ADMIN CREDENTIALS
-    // Retrieve custom admin email/password from environment variables or use a strong secure fallback
-    const targetAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'admin@aura.bj').trim().toLowerCase();
-    const targetAdminPassword = (import.meta.env.VITE_ADMIN_PASSWORD || 'AuraBeninAdmin2026!').trim();
+    // Retrieve custom admin email/password from environment variables or use the user's secure default credentials
+    const targetAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'ogstories224@gmail.com').trim().toLowerCase();
+    const targetAdminPassword = (import.meta.env.VITE_ADMIN_PASSWORD || 'Bayal2605@').trim();
 
     if (cleanEmail === targetAdminEmail && cleanPassword === targetAdminPassword) {
       localStorage.setItem('aura_admin_session_is_local', 'true');
@@ -116,7 +116,7 @@ export const AdminLogin: React.FC = () => {
                 <input
                   type="email"
                   required
-                  placeholder="admin@aura.bj"
+                  placeholder="ogstories224@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 bg-dark-bg border border-dark-border focus:border-turf-green-500 rounded-xl text-cream-100 placeholder-cream-800 text-sm outline-none transition-colors"

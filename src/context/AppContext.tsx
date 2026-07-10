@@ -39,15 +39,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [routeParams, setRouteParams] = useState<Record<string, any>>({});
   const [cart, setCart] = useState<CartItem[]>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aura_cart');
-      return saved ? JSON.parse(saved) : [];
+      try {
+        const saved = localStorage.getItem('aura_cart');
+        return saved ? JSON.parse(saved) : [];
+      } catch (err) {
+        console.warn('Error parsing aura_cart:', err);
+        return [];
+      }
     }
     return [];
   });
   const [adminUser, setAdminUser] = useState<{ email: string } | null>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aura_admin_session');
-      return saved ? JSON.parse(saved) : null;
+      try {
+        const saved = localStorage.getItem('aura_admin_session');
+        return saved ? JSON.parse(saved) : null;
+      } catch (err) {
+        console.warn('Error parsing aura_admin_session:', err);
+        return null;
+      }
     }
     return null;
   });
@@ -108,8 +118,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [settings, setSettings] = useState<SiteSettings>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aura_settings');
-      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+      try {
+        const saved = localStorage.getItem('aura_settings');
+        return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
+      } catch (err) {
+        console.warn('Error parsing aura_settings:', err);
+        return DEFAULT_SETTINGS;
+      }
     }
     return DEFAULT_SETTINGS;
   });
@@ -125,8 +140,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Abandoned Carts / Draft Tracking
   const [abandonedCarts, setAbandonedCarts] = useState<AbandonedCart[]>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aura_abandoned_carts');
-      return saved ? JSON.parse(saved) : [];
+      try {
+        const saved = localStorage.getItem('aura_abandoned_carts');
+        return saved ? JSON.parse(saved) : [];
+      } catch (err) {
+        console.warn('Error parsing aura_abandoned_carts:', err);
+        return [];
+      }
     }
     return [];
   });
